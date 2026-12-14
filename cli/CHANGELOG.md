@@ -1,3 +1,7 @@
+### 0.2.3
+
+- Bump dependencies
+
 ### 0.2.2
 
 - Update deps
