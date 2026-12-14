@@ -1,3 +1,7 @@
+### 0.7.2
+
+- Bump dependencies
+
 ### 0.7.1
 
 - Update tutorial
