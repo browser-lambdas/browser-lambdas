@@ -1,7 +1,7 @@
 {
   "name": "browser-lambdas",
   "private": true,
-  "version": "0.7.1",
+  "version": "0.7.2",
   "type": "module",
   "scripts": {
     "check": "node scripts/check.js",
@@ -12,7 +12,7 @@
     "test:e2e": "node e2e/run-e2e.js"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.66.0",
     "esbuild": "^0.28.2"
   }
 }
