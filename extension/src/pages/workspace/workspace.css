@@ -285,7 +285,7 @@ body.is-resizing, body.is-resizing * { cursor: col-resize !important; user-selec
   border-right: 0;
   color: #514653;
   font-family: var(--font-ui);
-  font-weight: 200;
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
   text-align: right;
   user-select: none;
