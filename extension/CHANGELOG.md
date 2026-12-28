@@ -1,3 +1,7 @@
+### 0.7.4
+
+- Update deps and minor improvemens
+
 ### 0.7.3
 
 - Update deps
