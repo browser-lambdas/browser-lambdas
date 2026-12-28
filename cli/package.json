@@ -1,6 +1,6 @@
 {
   "name": "@browser-lambdas/baah",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "license": "MIT",
   "description": "Push local browser-lambdas to your extension with one command.",
   "bin": {
