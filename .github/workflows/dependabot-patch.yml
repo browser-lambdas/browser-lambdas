@@ -1,0 +1,72 @@
+name: Prepare patch releases on Dependabot PR
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependabot-release-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'dependabot/') &&
+      github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PR_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+
+    steps:
+      - name: Check out the trusted base
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      # Never install dependencies or execute code from the PR with the write token.
+      - name: Prepare patches for changed packages
+        shell: bash
+        run: |
+          base=$(git merge-base HEAD "$PR_SHA")
+          git switch --detach "$base"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          state="$RUNNER_TEMP/qrlkit-state.yaml"
+          for package in cli extension; do
+            changes=$(git diff --name-only "$base" "$PR_SHA" -- "$package/package.json" "$package/package-lock.json")
+            [[ -n "$changes" ]] || continue
+            changelog=$(git diff --name-only "$base" "$PR_SHA" -- "$package/CHANGELOG.md")
+            [[ -z "$changelog" ]] || continue
+            version=$(git show "$PR_SHA:$package/package.json" | jq -er .version)
+            base_version=$(jq -er .version "$package/package.json")
+            [[ "$version" == "$base_version" ]] || continue
+            if [[ ! -f "$state" ]]; then
+              cargo install qrlkit --version 0.15.6 --locked
+              qrlkit --config "$state" add QRLs.toml
+            fi
+            qrlkit --config "$state" bl bump "$package" patch "Bump dependencies"
+          done
+
+          if [[ "$(git rev-parse HEAD)" == "$base" ]]; then
+            echo "No packages need a patch release."
+            exit 0
+          fi
+
+          # Keep the dependency updates and let Dependabot replace our commit on rebase.
+          tree=$(git merge-tree --write-tree "$PR_SHA" HEAD)
+          commit=$(git commit-tree "$tree" -p "$PR_SHA" -m "Bump patch versions for dependency updates [dependabot skip]")
+          ref="refs/heads/$PR_BRANCH"
+          git push --force-with-lease="$ref:$PR_SHA" origin "$commit:$ref"
