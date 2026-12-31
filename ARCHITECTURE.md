@@ -56,12 +56,6 @@ The extension build minifies static source without bundling classic scripts, gen
 
 E2E tests connect the real CLI, unpacked extension and locally served test pages. They verify complete workflows through push, review, execution and observable effects. See [E2E guidance](extension/e2e/AGENTS.md) for conventions and [extension guidance](extension/AGENTS.md) for commands.
 
-## Dependency releases
-
-Dependabot groups scheduled npm and GitHub Actions updates. [Dependabot patch](.github/workflows/dependabot-patch.yml) runs the same [bump script](scripts/bump.sh) as `bl bump` on the trusted merge base, then merges the patch versions and changelogs into the PR without running PR code.
-
-A CLI version increase on main triggers [npm publication](.github/workflows/publish-baah.yml). Extension publication remains manual.
-
 ## Compatibility map
 
 Record shims and migrations here or in a linked local architecture note: retained behavior, reason, implementation location and removal conditions. This map has not yet been inventoried; absence of an entry does not imply that compatibility code is absent.

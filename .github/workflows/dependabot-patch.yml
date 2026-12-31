@@ -19,7 +19,7 @@ jobs:
       startsWith(github.event.pull_request.head.ref, 'dependabot/') &&
       github.event.pull_request.base.ref == github.event.repository.default_branch
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     env:
       PR_SHA: ${{ github.event.pull_request.head.sha }}
       PR_BRANCH: ${{ github.event.pull_request.head.ref }}
@@ -44,6 +44,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          state="$RUNNER_TEMP/qrlkit-state.yaml"
           for package in cli extension; do
             changes=$(git diff --name-only "$base" "$PR_SHA" -- "$package/package.json" "$package/package-lock.json")
             [[ -n "$changes" ]] || continue
@@ -52,7 +53,11 @@ jobs:
             version=$(git show "$PR_SHA:$package/package.json" | jq -er .version)
             base_version=$(jq -er .version "$package/package.json")
             [[ "$version" == "$base_version" ]] || continue
-            bash scripts/bump.sh "$package" patch "Bump dependencies"
+            if [[ ! -f "$state" ]]; then
+              cargo install qrlkit --version 0.15.6 --locked
+              qrlkit --config "$state" add QRLs.toml
+            fi
+            qrlkit --config "$state" bl bump "$package" patch "Bump dependencies"
           done
 
           if [[ "$(git rev-parse HEAD)" == "$base" ]]; then
