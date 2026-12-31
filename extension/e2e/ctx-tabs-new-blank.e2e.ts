@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -22,7 +22,7 @@ for (const emptyUrlSnapshot of [false, true]) {
 
 		await page.goto(localTestPage);
 		await page.waitForTimeout(reactionTime);
-		await page.keyboard.press('Meta+k');
+		await page.keyboard.press(shellShortcut);
 		const shell = page.frameLocator('#browser-lambdas-shell');
 		const input = shell.locator('#shell-input');
 		const worker = page.context().serviceWorkers()[0];

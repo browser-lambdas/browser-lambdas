@@ -1,3 +1,7 @@
+## 0.8.0
+
+- Support for more advanced keyboard shortcuts
+
 ### 0.7.4
 
 - Update deps and minor improvemens

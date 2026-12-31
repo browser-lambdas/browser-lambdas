@@ -63,7 +63,15 @@ const getInputHistory = async () => {
 const setInputHistory = async (historyArray) => {
     await setChromeLocalStorage(LOCAL_STORAGE_KEY_INPUT_HISTORY, historyArray);
 };
-const DEFAULT_KEYBINDING = { meta: true, ctrl: false, key: 'k' };
+const keyboardPlatform = window.navigator?.platform ?? '';
+const macKeyboard = keyboardPlatform.startsWith('Mac');
+const DEFAULT_KEYBINDING = macKeyboard ? { meta: true, key: 'k' } : { ctrl: true, shift: true, key: 'k' };
+const shortcutKey = (event) => {
+    // Option can produce a symbol or a dead key instead of the letter on macOS.
+    if (macKeyboard && event.altKey && /^Key[A-Z]$/.test(event.code))
+        return event.code.slice(3).toLowerCase();
+    return event.key.toLowerCase();
+};
 const getKeyBinding = async () => {
     const binding = await getChromeLocalStorage(LOCAL_STORAGE_KEY_KEYBINDING);
     return binding ?? DEFAULT_KEYBINDING;

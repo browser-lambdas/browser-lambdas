@@ -1,10 +1,10 @@
 import type { BrowserContext, Page } from '@playwright/test';
-import { expect } from './fixtures';
+import { expect, shellShortcut } from './fixtures';
 
 export async function runPolicyCommand(page: Page, command: string) {
 	const input = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await expect(async () => {
-		if (!await page.locator('#browser-lambdas-shell').count()) await page.keyboard.press('Meta+k');
+		if (!await page.locator('#browser-lambdas-shell').count()) await page.keyboard.press(shellShortcut);
 		await expect(input).toBeVisible({ timeout: 1_000 });
 	}).toPass({ timeout: 15_000 });
 	await input.fill(command);

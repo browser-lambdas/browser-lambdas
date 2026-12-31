@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 import type { Page } from '@playwright/test';
 
 test.describe.configure({ timeout: 120_000 });
@@ -41,7 +41,7 @@ test('shell theme applies custom styles', async ({
 
 	await page.goto(localTestPage);
 	await page.waitForTimeout(reactionTime);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	await page.waitForTimeout(reactionTime);
 
 	const expected = [
@@ -136,7 +136,7 @@ test('global theme picker defaults to built-in and previews, filters and applies
 	const site = await extensionContext.newPage();
 	await site.goto(localTestPage);
 	await site.waitForTimeout(reactionTime);
-	await site.keyboard.press('Meta+k');
+	await site.keyboard.press(shellShortcut);
 	const live = site.frameLocator('#browser-lambdas-shell').locator('#browser-lambdas-shell');
 	await expect(live).toHaveCSS('background-color', 'rgb(20, 40, 60)');
 	await list.selectOption(secondTheme.id);

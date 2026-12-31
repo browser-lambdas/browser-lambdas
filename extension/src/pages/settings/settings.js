@@ -20,7 +20,8 @@ const settingKeys = [
 ];
 
 const state = {
-  keybinding: { meta: true, ctrl: false, key: 'k' },
+  keybinding: DEFAULT_KEYBINDING,
+  keybindingNotice: '',
   keybindingEnabled: true,
   shellPrompt: '>',
   shellPromptDirty: false,
@@ -50,7 +51,9 @@ function escapeHtml(value) {
 }
 
 function formatKeybinding(binding) {
-  return [binding.meta ? 'Cmd' : '', binding.ctrl ? 'Ctrl' : '', binding.key.toUpperCase()]
+  const meta = macKeyboard ? 'Cmd' : keyboardPlatform.startsWith('Win') ? 'Win' : 'Meta';
+  return [binding.meta && meta, binding.ctrl && 'Ctrl', binding.alt && (macKeyboard ? 'Option' : 'Alt'),
+    binding.shift && 'Shift', binding.key === ' ' ? 'Space' : binding.key.toUpperCase()]
     .filter(Boolean)
     .join(' + ');
 }
@@ -90,11 +93,11 @@ function renderSettings() {
         <h2 class="settings-group-title" id="shell-settings">Terminal</h2>
         <div class="settings-block" id="keybinding-settings">
           <h3 class="section-title"><label for="shell-keybinding">Key binding</label></h3>
-          <p class="section-description">Choose a shortcut to toggle the terminal.</p>
+          <p class="section-description">Choose a shortcut to open the terminal. Your browser or operating system may reserve some combinations.</p>
           <div class="toggle-row"><div>Enable key binding</div>${toggle('Enable key binding', state.keybindingEnabled, 'toggle-keybinding')}</div>
           <div class="settings-control-row">
-            <p class="hint">Press a key combination to set a shortcut.</p>
-            <input id="shell-keybinding" class="text-input keybinding ${state.capturingKeybinding ? 'capturing' : ''}" type="text" value="${escapeHtml(keybindingDisplayText())}" data-action="keybinding" readonly ${state.keybindingEnabled ? '' : 'disabled'} />
+            <p class="hint" id="keybinding-hint">${escapeHtml(state.keybindingNotice || 'Press a key combination to set a shortcut.')}</p>
+            <input id="shell-keybinding" aria-describedby="keybinding-hint" class="text-input keybinding ${state.capturingKeybinding ? 'capturing' : ''}" type="text" value="${escapeHtml(keybindingDisplayText())}" data-action="keybinding" readonly ${state.keybindingEnabled ? '' : 'disabled'} />
           </div>
         </div>
         <div class="settings-block settings-control-row">
@@ -242,6 +245,7 @@ app.addEventListener('click', async (event) => {
 
   const action = target.dataset.action;
   if (action === 'ws-port' || action === 'shell-prompt') return;
+  if (action === 'toggle-keybinding' || action === 'keybinding') state.keybindingNotice = '';
   if (action === 'toggle-keybinding') {
     try {
       await setKeyBindingEnabled(!state.keybindingEnabled);
@@ -382,22 +386,33 @@ window.addEventListener('keydown', async (event) => {
 
   event.preventDefault();
 
+  if (event.repeat || ['Meta', 'Control', 'Alt', 'Shift', 'AltGraph'].includes(event.key)) return;
+
+  state.capturingKeybinding = false;
+  state.keybindingNotice = '';
   if (event.key === 'Escape') {
-    state.capturingKeybinding = false;
+    render();
+    return;
+  }
+  if (event.getModifierState('AltGraph') || (!macKeyboard && event.ctrlKey && event.altKey)) {
+    state.keybindingNotice = 'Ctrl + Alt can conflict with AltGr. Try Ctrl + Shift instead.';
     render();
     return;
   }
 
-  if (['Meta', 'Control', 'Alt', 'Shift'].includes(event.key)) return;
-
-  state.keybinding = {
+  const binding = {
     meta: event.metaKey,
     ctrl: event.ctrlKey,
-    key: event.key.toLowerCase()
+    alt: event.altKey,
+    shift: event.shiftKey,
+    key: shortcutKey(event)
   };
-  state.capturingKeybinding = false;
-  await setKeyBinding(state.keybinding);
-  await loadSettings();
+  try {
+    await setKeyBinding(binding);
+    state.keybinding = binding;
+  } catch {
+    state.keybindingNotice = `Could not save ${formatKeybinding(binding)}. Press the combination again to retry.`;
+  }
   render();
 });
 

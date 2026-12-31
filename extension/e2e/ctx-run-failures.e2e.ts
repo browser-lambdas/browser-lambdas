@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 import type { Page } from '@playwright/test';
 
 test.describe.configure({ timeout: 120_000 });
@@ -40,7 +40,7 @@ test('nested failures warn, resolve, and stop at the maximum depth', async ({
 
 	await page.goto(localTestPage);
 	await page.waitForTimeout(reactionTime);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shell = page.frameLocator('#browser-lambdas-shell');
 	const input = shell.locator('#shell-input');
 	const output = shell.locator('#shell-outputs p');

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 import type { Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
@@ -71,7 +71,7 @@ test('quiz installs once and uses secret-backed questions for each docs section 
 		await demoInput.fill('deactivate');
 		await demoInput.press('Enter');
 		await expect.poll(() => docs.evaluate(() => localStorage.getItem('browser-lambdas-demo-disabled'))).toBe('true');
-		await docs.keyboard.press('Meta+k');
+		await docs.keyboard.press(shellShortcut);
 		const shell = docs.frameLocator('#browser-lambdas-shell');
 		const input = shell.locator('#shell-input');
 		const output = shell.locator('#shell-outputs');
@@ -105,7 +105,7 @@ test('quiz installs once and uses secret-backed questions for each docs section 
 		});
 		await docs.reload();
 		await docs.waitForTimeout(reactionTime);
-		await docs.keyboard.press('Meta+k');
+		await docs.keyboard.press(shellShortcut);
 		await expect(input).toBeVisible();
 		await run('quiz me');
 		await expect(output).toContainText(quizzes.ctx.hint);

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test('ctx.tabs.this().close closes its invoking tab when multiple tabs have the same URL', async ({ page, extensionContext, extensionId, localTestPage }) => {
 	await page.goto(`chrome-extension://${extensionId}/workspace.html#functions`);
@@ -11,7 +11,7 @@ test('ctx.tabs.this().close closes its invoking tab when multiple tabs have the 
 	await invoking.goto(url);
 	await sameUrl.goto(url);
 	await invoking.bringToFront();
-	await invoking.keyboard.press('Meta+k');
+	await invoking.keyboard.press(shellShortcut);
 	const input = invoking.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await expect(input).toBeVisible();
 	await input.fill('close-self');

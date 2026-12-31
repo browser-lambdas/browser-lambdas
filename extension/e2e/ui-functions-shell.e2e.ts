@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -29,7 +29,7 @@ test('run lambda via shell', async ({ page, extensionId, localTestPage, reaction
 	await page.waitForTimeout(reactionTime);
 
 	console.log('Opening shell...');
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shellInput = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await shellInput.fill('e2e-test');
 	await shellInput.press('Enter');

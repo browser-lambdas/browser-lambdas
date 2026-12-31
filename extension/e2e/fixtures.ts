@@ -175,4 +175,5 @@ export const test = base.extend<
 	]
 });
 
+export const shellShortcut = process.platform === 'darwin' ? 'Meta+k' : 'Control+Shift+k';
 export { expect };

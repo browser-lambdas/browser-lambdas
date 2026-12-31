@@ -100,7 +100,7 @@ Sync buffers batches before checking project polling, review and locks. Resource
 
 The website reuses the argument parser and shell UI through its build script. Changes to those sources need consideration of both the extension and demo.
 
-Global shell settings retain the shortcut binding independently of its enable toggle (enabled by default). Content scripts check the toggle on each trusted keypress, so existing tabs follow changes. The prompt defaults to `>`; settings save a single line of plain text on blur, preserving invalid or failed edits for correction or retry. Open shell frames follow prompt storage changes. Prompts render as text in the input and command echo; the website demo keeps `>`.
+Global shell settings retain the shortcut binding independently of its enable toggle (enabled by default). The default is Cmd+K on macOS and Ctrl+Shift+K elsewhere. Content scripts track local storage changes to match trusted keypresses synchronously. Missing modifiers in older bindings count as false for exact matching. The prompt defaults to `>`; settings save a single line of plain text on blur, preserving invalid or failed edits for correction or retry. Open shell frames follow prompt storage changes. Prompts render as text in the input and command echo; the website demo keeps `>`.
 
 ## Compatibility map
 

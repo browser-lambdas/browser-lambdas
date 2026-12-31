@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
@@ -199,7 +199,7 @@ test('shell rejects the legacy parent-page connection hijack and forged ports', 
 			if (frame?.contentWindow) attack(frame.contentWindow);
 		}, 25);
 	});
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shell = page.frameLocator('#browser-lambdas-shell');
 	const input = shell.locator('#shell-input');
 	await expect(input).toBeVisible();
@@ -226,7 +226,7 @@ test('shell rejects the legacy parent-page connection hijack and forged ports', 
 test('shell encrypted channel rejects plaintext and altered command ciphertext', async ({ page, extensionId, localTestPage }) => {
 	await prepareShellProbe(page, extensionId, localTestPage);
 	for (const failure of ['plaintext', 'tampered']) {
-		await page.keyboard.press('Meta+k');
+		await page.keyboard.press(shellShortcut);
 		const shell = page.frameLocator('#browser-lambdas-shell');
 		const input = shell.locator('#shell-input');
 		await expect(input).toBeVisible();
@@ -247,7 +247,7 @@ test('shell encrypted channel rejects plaintext and altered command ciphertext',
 		await expect(page.locator('#browser-lambdas-shell')).toHaveCount(0);
 		expect(await page.evaluate(() => document.documentElement.dataset.shellProbe)).toBeUndefined();
 	}
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const input = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await expect(input).toBeVisible();
 	await input.fill('shell-isolation-probe');
@@ -257,7 +257,7 @@ test('shell encrypted channel rejects plaintext and altered command ciphertext',
 
 test('shell rejects synthetic command input and control clicks while trusted input works', async ({ page, extensionId, localTestPage }) => {
 	await prepareShellProbe(page, extensionId, localTestPage);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shell = page.frameLocator('#browser-lambdas-shell');
 	const input = shell.locator('#shell-input');
 	await expect(input).toBeVisible();
@@ -288,7 +288,7 @@ test('shell suggestions support selection, flags, and inert special text', async
 	}), lambdas);
 	await page.goto(localTestPage);
 	await page.waitForTimeout(500);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shell = page.frameLocator('#browser-lambdas-shell');
 	const input = shell.locator('#shell-input');
 	await expect(input).toBeVisible();
@@ -315,7 +315,7 @@ test('shell suggestions support selection, flags, and inert special text', async
 	await expect(input).toHaveValue('release-al');
 	await input.press('Escape');
 	await expect(page.locator('#browser-lambdas-shell')).toBeHidden();
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	await expect(input).toBeVisible();
 
 	const hostileCommand = '<script id="command-owned">alert(1)</script> emoji 🐑';
@@ -340,7 +340,7 @@ test('shell keeps suggestions visible and preserves selected output text', async
 	}), lambdas);
 	await page.goto(localTestPage);
 	await page.waitForTimeout(500);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shellFrame = page.locator('#browser-lambdas-shell');
 	const shell = page.frameLocator('#browser-lambdas-shell');
 	const input = shell.locator('#shell-input');
@@ -381,7 +381,7 @@ test('shell bounds are isolated per page and settings controls do not jump', asy
 	const secondUrl = `${localTestPage}/?page=b`;
 	await page.goto(firstUrl);
 	await page.waitForTimeout(500);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const frame = page.locator('#browser-lambdas-shell');
 	const initial = await frame.boundingBox();
 	await page.frameLocator('#browser-lambdas-shell').getByRole('button', { name: 'Set terminal position' }).click();
@@ -391,12 +391,12 @@ test('shell bounds are isolated per page and settings controls do not jump', asy
 	await page.waitForTimeout(200);
 	await page.reload();
 	await page.waitForTimeout(500);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	await expect.poll(async () => (await frame.boundingBox())?.x).toBe(20);
 
 	await page.goto(secondUrl);
 	await page.waitForTimeout(500);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const other = await frame.boundingBox();
 	expect(other?.x).toBeCloseTo(initial?.x || 0, 0);
 
@@ -429,13 +429,13 @@ test('local docs release the demo shortcut and open an authenticated real Termin
 		const page = await context.newPage();
 		await page.goto(new URL('../../web/index.html#category-demo', import.meta.url).href);
 		await page.bringToFront();
-		await page.keyboard.press('Meta+k');
+		await page.keyboard.press(shellShortcut);
 		const demo = page.locator('#demo-shell-input');
 		await expect(demo).toBeVisible();
 		await demo.fill('deactivate');
 		await demo.press('Enter');
 		await expect(page.locator('#browser-lambdas-demo-terminal')).toHaveCount(0);
-		await page.keyboard.press('Meta+k');
+		await page.keyboard.press(shellShortcut);
 		const input = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 		await expect(input).toBeVisible();
 		await input.fill('still connected');

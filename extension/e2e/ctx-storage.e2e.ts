@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -45,7 +45,7 @@ for (const awaited of [true, false]) test(`storage persists across lambdas${awai
 	await page.goto(localTestPage);
 	await page.waitForTimeout(reactionTime);
 
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shellInput = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 
 	// run setter
