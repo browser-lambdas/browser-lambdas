@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -41,7 +41,7 @@ console.log("after");`);
 	await page.waitForTimeout(reactionTime);
 
 	// Trigger shell and run lambda
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shellInput = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await shellInput.fill('test-console-log');
 	await shellInput.press('Enter');

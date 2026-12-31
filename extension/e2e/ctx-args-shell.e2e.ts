@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -40,7 +40,7 @@ test('ctx.args parsing and shell interaction', async ({ page, extensionId, local
 	}), lambdas);
 	await page.goto(localTestPage);
 	await page.waitForTimeout(500);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shell = page.frameLocator('#browser-lambdas-shell');
 	const input = shell.locator('#shell-input');
 	await expect(input).toBeVisible();

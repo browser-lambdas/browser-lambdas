@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -37,7 +37,7 @@ async function createLambda(page: Page, extensionId: string, name: string, code:
 async function runLambda(page: Page, name: string) {
 	await page.evaluate(() => { delete document.body.dataset.networkResult; });
 	const input = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
-	if (!await input.isVisible()) await page.keyboard.press('Meta+k');
+	if (!await input.isVisible()) await page.keyboard.press(shellShortcut);
 	await input.fill(name);
 	await input.press('Enter');
 	await expect.poll(() => page.getAttribute('body', 'data-network-result'), { timeout: 15_000 }).not.toBeNull();

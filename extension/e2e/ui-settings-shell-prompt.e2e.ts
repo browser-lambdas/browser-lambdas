@@ -1,10 +1,10 @@
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test('custom prompt updates open terminals, persists, echoes as text, and resets', async ({ page, extensionId, localTestPage, reactionTime }) => {
 	const site = await page.context().newPage();
 	await site.goto(localTestPage);
 	await site.waitForTimeout(reactionTime);
-	await site.keyboard.press('Meta+k');
+	await site.keyboard.press(shellShortcut);
 	const shell = site.frameLocator('#browser-lambdas-shell');
 	const label = shell.locator('#shell-input-wrap > span');
 	await expect(label).toHaveText('>');
@@ -26,7 +26,7 @@ test('custom prompt updates open terminals, persists, echoes as text, and resets
 	await expect(prompt).toHaveValue(marker);
 	await site.reload();
 	await site.waitForTimeout(reactionTime);
-	await site.keyboard.press('Meta+k');
+	await site.keyboard.press(shellShortcut);
 	await expect(label).toHaveText(marker);
 	await prompt.fill('');
 	await prompt.press('Tab');

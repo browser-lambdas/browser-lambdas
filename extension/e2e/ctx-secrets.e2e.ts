@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -55,7 +55,7 @@ test('ctx.secrets.get retrieves stored secret', async ({
 	await page.goto(localTestPage);
 	await page.waitForTimeout(reactionTime);
 
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shellInput = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await shellInput.fill('ctx-test-secrets');
 	await shellInput.press('Enter');
@@ -71,7 +71,7 @@ test('ctx.secrets.get retrieves stored secret', async ({
 
 	await page.goto(localTestPage);
 	await page.waitForTimeout(reactionTime);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const blockedShellInput = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await blockedShellInput.fill('ctx-test-secrets');
 	await blockedShellInput.press('Enter');

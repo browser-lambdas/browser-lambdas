@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 import { exerciseCallerAllowlist, runPolicyCommand } from './policy-helpers';
 
 test.describe.configure({ timeout: 120_000 });
@@ -41,7 +41,7 @@ test('K-V checks pages and both main-world permissions for reads and writes', as
 	const run = async (path: string, main = false) => {
 		await page.goto(`${localTestPage}${path}`);
 		await page.waitForTimeout(reactionTime);
-		await page.keyboard.press('Meta+k');
+		await page.keyboard.press(shellShortcut);
 		const shell = page.frameLocator('#browser-lambdas-shell');
 		await shell.locator('#shell-input').fill(`${main ? '@main-world ' : ''}kv-policy`);
 		await shell.locator('#shell-input').press('Enter');
@@ -96,7 +96,7 @@ for (const world of ['user-world', 'main-world']) {
 		});
 		await page.goto(localTestPage);
 		await page.waitForTimeout(reactionTime);
-		await page.keyboard.press('Meta+k');
+		await page.keyboard.press(shellShortcut);
 		const shell = page.frameLocator('#browser-lambdas-shell');
 		await shell.locator('#shell-input').fill(`@${world} create-key`);
 		await shell.locator('#shell-input').press('Enter');

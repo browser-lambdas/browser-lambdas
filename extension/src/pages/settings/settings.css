@@ -104,7 +104,7 @@ button:disabled { cursor: default; opacity: .5; pointer-events: none; }
 .settings-block { display: flex; flex-direction: column; gap: .5rem; }
 .settings-control-row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 1.5rem; }
 .settings-control-copy { display: flex; flex-direction: column; gap: .5rem; flex: 1; min-width: 0; }
-.settings-control-row .keybinding,
+.settings-control-row .keybinding { flex-shrink: 0; width: 16rem; max-width: 55%; }
 .settings-control-row .shell-prompt { flex-shrink: 0; width: 11rem; max-width: 45%; }
 .settings-block + .settings-block { margin-top: 1.25rem; }
 .toggle-row + .settings-block { margin-top: .75rem; }

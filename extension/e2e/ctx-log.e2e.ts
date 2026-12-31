@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -15,7 +15,7 @@ for (const world of ['USER_SCRIPT', 'MAIN']) test(`ctx.log records user levels w
 	}), world);
 	await page.goto(localTestPage);
 	await page.waitForTimeout(500);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const input = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await expect(input).toBeVisible();
 	await input.fill('activity-levels');

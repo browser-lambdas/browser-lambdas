@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -32,7 +32,7 @@ test('ctx.tabs.all count', async ({ page, extensionId, localTestPage, reactionTi
 	await page.bringToFront();
 
 	// Trigger shell and run lambda
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shellInput = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await shellInput.fill('ctx-test-tabs-all');
 	await shellInput.press('Enter');

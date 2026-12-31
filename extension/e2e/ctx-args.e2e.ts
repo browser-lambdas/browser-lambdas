@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -26,7 +26,7 @@ test('ctx.args.all parsing', async ({ page, extensionId, localTestPage, reaction
 	await page.waitForTimeout(reactionTime);
 
 	// Trigger shell and run lambda with args
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shellInput = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await shellInput.fill('ctx-test-args --title=Hi -u alice file.txt');
 	await shellInput.press('Enter');

@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 import { exerciseCallerAllowlist, runPolicyCommand } from './policy-helpers';
 
 test.describe.configure({ timeout: 120_000 });
@@ -69,7 +69,7 @@ test('secret URL policy is evaluated for every current invocation', async ({
 	const run = async (url: string) => {
 		await page.goto(url);
 		await page.waitForTimeout(reactionTime);
-		await page.keyboard.press('Meta+k');
+		await page.keyboard.press(shellShortcut);
 		const shell = page.frameLocator('#browser-lambdas-shell');
 		const input = shell.locator('#shell-input');
 		await input.fill('ctx-secret-policy');

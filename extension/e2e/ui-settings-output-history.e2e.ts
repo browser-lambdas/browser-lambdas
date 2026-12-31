@@ -1,5 +1,5 @@
 import { allowFunctionOnTestPages } from './function-access';
-import { test, expect } from './fixtures';
+import { test, expect, shellShortcut } from './fixtures';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -61,7 +61,7 @@ test('keep output history persists and can be cleared', async ({
 	// run lambda on test page
 	await page.goto(localTestPage);
 	await page.waitForTimeout(reactionTime);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	const shellInput = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
 	await shellInput.fill('test-clear-history');
 	await shellInput.press('Enter');
@@ -77,7 +77,7 @@ test('keep output history persists and can be cleared', async ({
 	await page.reload();
 	await page.waitForTimeout(reactionTime);
 	await expect(page.locator('#browser-lambdas-shell')).toHaveCount(0);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	await expect(outputLines).toHaveCount(2);
 
 	// Clear from a separate Settings tab while this shell remains open.
@@ -96,7 +96,7 @@ test('keep output history persists and can be cleared', async ({
 	// open shell again on test page - should be empty
 	await page.goto(localTestPage);
 	await page.waitForTimeout(reactionTime);
-	await page.keyboard.press('Meta+k');
+	await page.keyboard.press(shellShortcut);
 	await expect(page.locator('#browser-lambdas-shell')).toBeVisible();
 	await expect(page.frameLocator('#browser-lambdas-shell').locator('#shell-outputs p')).toHaveCount(0);
 	const clearedInput = page.frameLocator('#browser-lambdas-shell').locator('#shell-input');
